@@ -93,6 +93,9 @@ def parse_args():
     parser.add_argument(
         "--save", metavar="FILE", type=str, help="Save measurement data in FILE"
     )
+    parser.add_argument(
+        "duration", type=float, nargs="?", help="Measurement duration in seconds"
+    )
     args = parser.parse_args()
     return args
 
@@ -173,8 +176,11 @@ if __name__ == "__main__":
         wrap_write_channel(f"voltage {args.voltage}")
         wrap_write_channel("output on")
 
+    done = False
+    start_time = time.monotonic()
+
     try:
-        while True:
+        while not done:
             time.sleep(min(args.integration_time * 10, 1))
             data = list(
                 map(float, pa.query(f"fetch:elog? 4096, {channel}").strip().split(","))
@@ -184,7 +190,12 @@ if __name__ == "__main__":
                     print(f"{data[i+1]},{data[i]}", file=output_handle)
                 else:
                     print(f"{data[i+1]} {data[i]}", file=output_handle)
+            print(f"\r\033[2K{data[-1]:2.8f} V  {data[-2]:2.8f} A", end="")
+            if args.duration and time.monotonic() - start_time >= args.duration:
+                done = True
     except KeyboardInterrupt:
-        pa.write(f"abort:elog {channel}")
-        if args.voltage:
-            pa.write(f"output off, {channel}")
+        pass
+
+    pa.write(f"abort:elog {channel}")
+    if args.voltage:
+        pa.write(f"output off, {channel}")
