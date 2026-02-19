@@ -86,6 +86,7 @@ def parse_args():
     )
     parser.add_argument("--list-ids", action="store_true")
     parser.add_argument("--reset", action="store_true")
+    parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--four-wire", action="store_true")
     parser.add_argument("--voltage", metavar="VOLT", type=float)
     parser.add_argument("--current-limit", metavar="AMPERE", type=float)
@@ -118,13 +119,16 @@ if __name__ == "__main__":
     model = pa.query("*IDN?").strip()
     slot = pa.query(f"system:channel:model? {channel}").strip()
     serial = pa.query(f"system:channel:serial? {channel}").strip()
-    self_test_result = int(pa.query("*TST?").strip())
 
-    if self_test_result == 0:
-        print(f"{model} / {slot} {serial}: Self test OK")
+    if args.self_test:
+        self_test_result = int(pa.query("*TST?").strip())
+        if self_test_result == 0:
+            print(f"{model} / {slot} {serial}: Self test OK")
+        else:
+            print(f"{model} / {slot} {serial}")
+            print("*** Self test FAILED ***")
     else:
         print(f"{model} / {slot} {serial}")
-        print("*** Self test FAILED ***")
 
     # display data
     wrap_write("disp:view meter1")
