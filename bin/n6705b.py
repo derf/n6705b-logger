@@ -170,9 +170,25 @@ if __name__ == "__main__":
         wrap_write_channel("voltage:sense:source internal")
 
     if args.save is not None:
-        output_handle = open(args.save, "w+")
+        output_handle = open(args.save, "w")
         if args.save.endswith(".csv"):
             print("voltage,current", file=output_handle)
+        elif args.save.endswith(".json"):
+            import json
+
+            output = {
+                "model": model,
+                "slot": slot,
+                "serial": serial,
+                "mode": args.mode,
+                "period": args.integration_time,
+                "currentRange": current_range,
+                "voltage": args.voltage,
+                "currentLimit": args.current_limit,
+                "fourWire": args.four_wire,
+                "voltages": list(),
+                "currents": list(),
+            }
         else:
             print(f"# {model} / {slot} {serial}", file=output_handle)
             print(
@@ -187,7 +203,7 @@ if __name__ == "__main__":
     else:
         import tempfile
 
-        output_handle = tempfile.TemporaryFile("w+")
+        output_handle = tempfile.TemporaryFile("w")
 
     wrap_write_channel(f"sense:elog:period {args.integration_time}")
     wrap_write_channel("initiate:immediate:elog")
@@ -211,6 +227,9 @@ if __name__ == "__main__":
             for i in range(0, len(data), 2):
                 if args.save and args.save.endswith(".csv"):
                     print(f"{data[i+1]},{data[i]}", file=output_handle)
+                elif args.save and args.save.endswith(".json"):
+                    output["currents"].append(data[i])
+                    output["voltages"].append(data[i + 1])
                 else:
                     print(f"{data[i+1]} {data[i]}", file=output_handle)
             print(f"\r\033[2K{data[-1]:2.8f} V  {data[-2]:2.8f} A", end="")
@@ -218,6 +237,11 @@ if __name__ == "__main__":
                 done = True
     except KeyboardInterrupt:
         pass
+
+    if args.save and args.save.endswith(".json"):
+        json.dump(output, output_handle)
+
+    output_handle.close()
 
     pa.write(f"abort:elog {channel}")
     if args.voltage:
