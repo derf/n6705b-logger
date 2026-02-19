@@ -88,8 +88,15 @@ def parse_args():
     parser.add_argument("--reset", action="store_true")
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--four-wire", action="store_true")
+    parser.add_argument(
+        "--mode",
+        metavar="MODE",
+        default="PS1Q",
+        choices="PS4Q PS2Q PS1Q Battery Charger CCLoad CVLoad VMeter AMeter".split(),
+    )
     parser.add_argument("--voltage", metavar="VOLT", type=float)
     parser.add_argument("--current-limit", metavar="AMPERE", type=float)
+    parser.add_argument("--current-range", metavar="AMPERE", type=float)
     parser.add_argument(
         "--save", metavar="FILE", type=str, help="Save measurement data in FILE"
     )
@@ -139,10 +146,23 @@ if __name__ == "__main__":
     # wrap_write("sense:function:voltage 1, (@1)")
 
     # acquire data
-    wrap_write_channel("source:emulation PS1Q")
-    wrap_write_channel("source:function voltage")
+    if args.mode == "PS1Q":
+        wrap_write_channel("source:emulation PS1Q")
+        wrap_write_channel("source:function voltage")
+    elif args.mode == "AMeter":
+        pass
+    else:
+        print(f"Mode {args.mode} is not supported yet", file=sys.stderr)
+        sys.exit(1)
+
     wrap_write_channel("sense:elog:function:current 1")
     wrap_write_channel("sense:elog:function:voltage 1")
+
+    if args.current_range:
+        wrap_write_channel(f"sense:elog:current:range {args.current_range}")
+
+    current_range = float(pa.query(f"sense:elog:current:range? (@{args.channel})"))
+    print(f"Current range: {current_range} A")
 
     if args.four_wire:
         wrap_write_channel("voltage:sense:source external")
@@ -162,6 +182,7 @@ if __name__ == "__main__":
             print(
                 f"# ≙ Sample rate: {1 / args.integration_time} Hz", file=output_handle
             )
+            print(f"# Current range: {current_range} A", file=output_handle)
             print("# Voltage[V] Current[A]", file=output_handle)
     else:
         import tempfile
