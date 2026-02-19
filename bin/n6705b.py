@@ -146,6 +146,8 @@ if __name__ == "__main__":
 
     if args.four_wire:
         wrap_write_channel("voltage:sense:source external")
+    else:
+        wrap_write_channel("voltage:sense:source internal")
 
     if args.save is not None:
         output_handle = open(args.save, "w+")
