@@ -91,7 +91,6 @@ def parse_args():
     parser.add_argument(
         "--mode",
         metavar="MODE",
-        default="PS1Q",
         choices="PS4Q PS2Q PS1Q Battery Charger CCLoad CVLoad VMeter AMeter".split(),
     )
     parser.add_argument("--voltage", metavar="VOLT", type=float)
@@ -146,14 +145,15 @@ if __name__ == "__main__":
     # wrap_write("sense:function:voltage 1, (@1)")
 
     # acquire data
-    if args.mode == "PS1Q":
-        wrap_write_channel("source:emulation PS1Q")
-        wrap_write_channel("source:function voltage")
-    elif args.mode == "AMeter":
-        pass
-    else:
-        print(f"Mode {args.mode} is not supported yet", file=sys.stderr)
-        sys.exit(1)
+    if args.mode:
+        if args.mode == "PS1Q":
+            wrap_write_channel("source:emulation PS1Q")
+            wrap_write_channel("source:function voltage")
+        elif args.mode == "AMeter":
+            pass
+        else:
+            print(f"Mode {args.mode} is not supported yet", file=sys.stderr)
+            sys.exit(1)
 
     wrap_write_channel("sense:elog:function:current 1")
     wrap_write_channel("sense:elog:function:voltage 1")
