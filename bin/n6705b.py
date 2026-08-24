@@ -63,7 +63,7 @@ def wrap_write(msg):
 
         err = pa.query("system:error?").strip()
         while err != '+0,"No error"':
-            print(f"    {err}")
+            print(f"    {err}", file=sys.stderr)
             err = pa.query("system:error?").strip()
         pa.write(f"abort:elog (@{args.channel})")
         if args.voltage:
@@ -134,8 +134,8 @@ if __name__ == "__main__":
         if self_test_result == 0:
             print(f"{model} / {slot} {serial}: Self test OK")
         else:
-            print(f"{model} / {slot} {serial}")
-            print("*** Self test FAILED ***")
+            print(f"{model} / {slot} {serial}", file=sys.stderr)
+            print("*** Self test FAILED ***", file=sys.stderr)
     else:
         print(f"{model} / {slot} {serial}")
 
