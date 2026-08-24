@@ -93,6 +93,9 @@ def parse_args():
         metavar="MODE",
         choices="PS4Q PS2Q PS1Q Battery Charger CCLoad CVLoad VMeter AMeter".split(),
     )
+    parser.add_argument(
+        "--quiet", action="store_true", help="Do not show interactive view on stdout"
+    )
     parser.add_argument("--voltage", metavar="VOLT", type=float)
     parser.add_argument("--current-limit", metavar="AMPERE", type=float)
     parser.add_argument("--current-range", metavar="AMPERE", type=float)
@@ -232,7 +235,8 @@ if __name__ == "__main__":
                     output["voltages"].append(data[i + 1])
                 else:
                     print(f"{data[i+1]} {data[i]}", file=output_handle)
-            print(f"\r\033[2K{data[-1]:2.8f} V  {data[-2]:2.8f} A", end="")
+            if not args.quiet:
+                print(f"\r\033[2K{data[-1]:2.8f} V  {data[-2]:2.8f} A", end="")
             if args.duration and time.monotonic() - start_time >= args.duration:
                 done = True
     except KeyboardInterrupt:
